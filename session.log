@@ -1,0 +1,264 @@
+Script started on 2026-10-21 17:55:49+00:00 [TERM="xterm-256color" TTY="/dev/pts/1" COLUMNS="187" LINES="54"]
+[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [7mcat /root/.lab_ready[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ cat /root/.lab_ready
+[?2004lcat: /root/.lab_ready: No such file or directory
+[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7mpython3 /root/grading/params.py lab01[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ python3 /root/grading/params.py lab01
+[?2004l================================================================
+  Server OS Midterm -- scenario for group 'lab01'
+================================================================
+  Company / domain     : novapeak  ->  novapeak.lab
+  Service network      : 192.168.19.0/24   gateway 192.168.19.1
+  DNS server (ns1) IP  : 192.168.19.10   <-- DHCP MUST advertise this
+  DHCP pool            : 192.168.19.104 .. 192.168.19.144
+  Lease time           : 3600 seconds
+
+  DNS zone must contain these A records:
+    ns1.novapeak.lab           -> 192.168.19.10
+    www.novapeak.lab           -> 192.168.19.20
+    mail.novapeak.lab          -> 192.168.19.30
+    api.novapeak.lab        -> 192.168.19.40
+
+  Reverse zone         : 19.168.192.in-addr.arpa
+  Service network is on interface: lan0  (NOT eth0)
+================================================================
+[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7mpython3 /root/grading/check_lab.py --group lab01 --phase build[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ python3 /root/grading/check_lab.py --group lab01 --phase build
+[?2004l  [   1/2 ] C4   named-checkconf -z FAILED; named-checkzone clean
+  [   2/2 ] C5   dhcpd -t clean; service running
+  [   0/2 ] C1   client cannot reach named at 192.168.19.10 (timeout/no status). Check listen-on, allow-query, firewall, and that it serves on lan0.
+  [ 0.0/3 ] C2   ns1 expected 192.168.19.10 got nothing; www expected 192.168.19.20 got nothing; mail expected 192.168.19.30 got nothing; api expected 192.168.19.40 got nothing
+  [   0/2 ] C3   reverse lookup of 192.168.19.10 did not return ns1 (got nothing). Check the reverse zone and its PTR.
+  [   3/3 ] C6   client obtained a lease: 192.168.19.104
+  [ 2.0/2 ] C7   pool+netmask correct
+  [   2/2 ] C8   gateway advertised correctly
+  [   0/3 ] C9   DHCP advertises 8.8.8.8, expected the company DNS 192.168.19.10 -- this is the integration the whole project is about
+  [   1/1 ] C10  company domain advertised
+  [   0/3 ] C11  using the leased resolver 8.8.8.8, www did not resolve to 192.168.19.20 (got nothing). If the leased resolver is a public one, that is the integration bug.
+  --------------------------------------------------
+  TOTAL: 11.0 / 25
+[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7mnamed-checkconf -z[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ named-checkconf -z
+[?2004lzone novapeak.lab/IN: loading from master file /etc/bind/db.MISSING failed: file not found
+zone novapeak.lab/IN: not loaded due to errors.
+_default/novapeak.lab/IN: file not found
+zone 19.168.192.in-addr.arpa/IN: loaded serial 2024010101
+zone localhost/IN: loaded serial 2
+zone 127.in-addr.arpa/IN: loaded serial 1
+zone 0.in-addr.arpa/IN: loaded serial 1
+zone 255.in-addr.arpa/IN: loaded serial 1
+[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7mgrep -n -A3 'zone "novapeak.lab"' /etc/bind/named.conf.local[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ grep -n -A3 'zone "novapeak.lab"' /etc/bind/named.conf.local
+[?2004l[32m[K1[m[K[36m[K:[m[K[01;31m[Kzone "novapeak.lab"[m[K {
+[32m[K2[m[K[36m[K-[m[K	type master;
+[32m[K3[m[K[36m[K-[m[K	file "/etc/bind/db.MISSING";
+[32m[K4[m[K[36m[K-[m[K};
+[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7mgrep -n -A3 'zone "novapeak.lab"' /etc/bind/named.conf.local[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ grep -n -A3 'zone "novapeak.lab"' /etc/bind/named.conf.local                                                            [7mls -l /etc/bind/db.*[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ ls -l /etc/bind/db.*
+
+[?2004l-rw-r--r-- 1 root root 255 Aug 21  2025 /etc/bind/db.0
+-rw-r--r-- 1 root root 271 Aug 18  2025 /etc/bind/db.127
+-rw-r--r-- 1 root root 237 Aug 18  2025 /etc/bind/db.255
+-rw-r--r-- 1 root root 353 Aug 18  2025 /etc/bind/db.empty
+-rw-r--r-- 1 root root 270 Aug 18  2025 /etc/bind/db.local
+-rw-r--r-- 1 bind bind 212 Oct 21 17:55 /etc/bind/db.novapeak.lab
+-rw-r--r-- 1 bind bind 233 Oct 21 17:55 /etc/bind/db.novapeak.lab.rev
+[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7mip netns exec client dig +time=3 +tries=1 @192.168.19.10 www.novapeak.lab[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ ip netns exec client dig +time=3 +tries=1 @192.168.19.10 www.novapeak.lab
+[?2004l;; communications error to 192.168.19.10#53: timed out
+
+; <<>> DiG 9.18.39-0ubuntu0.24.04.8-Ubuntu <<>> +time=3 +tries=1 @192.168.19.10 www.novapeak.lab
+; (1 server found)
+;; global options: +cmd
+;; no servers could be reached
+[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7m [27m [7mss -ulnp | grep :53[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ ss -ulnp | grep :53
+[?2004lUNCONN 0      0                           192.168.19.10[01;31m[K:53[m[K        0.0.0.0:*    users:(("named",pid=2580,fd=25))          
+UNCONN 0      0                              172.17.0.1[01;31m[K:53[m[K        0.0.0.0:*    users:(("named",pid=2580,fd=23))          
+UNCONN 0      0                              172.30.1.2[01;31m[K:53[m[K        0.0.0.0:*    users:(("named",pid=2580,fd=21))          
+UNCONN 0      0                               127.0.0.1[01;31m[K:53[m[K        0.0.0.0:*    users:(("named",pid=2580,fd=18))          
+UNCONN 0      0                              127.0.0.54[01;31m[K:53[m[K        0.0.0.0:*    users:(("systemd-resolve",pid=1217,fd=16))
+UNCONN 0      0                           127.0.0.53%lo[01;31m[K:53[m[K        0.0.0.0:*    users:(("systemd-resolve",pid=1217,fd=14))
+UNCONN 0      0                                   [::1][01;31m[K:53[m[K           [::]:*    users:(("named",pid=2580,fd=27))          
+UNCONN 0      0      [fe80::ae1e:ab95:586d:fa2f]%enp1s0[01;31m[K:53[m[K           [::]:*    users:(("named",pid=2580,fd=29))          
+UNCONN 0      0        [fe80::20c5:baff:feee:8523]%lan0[01;31m[K:53[m[K           [::]:*    users:(("named",pid=2580,fd=31))          
+[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7miptables -L INPUT -n -v --line-numbers[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ iptables -L INPUT -n -v --line-numbers
+[?2004lChain INPUT (policy ACCEPT 425 packets, 31825 bytes)
+num   pkts bytes target     prot opt in     out     source               destination         
+1        1    85 DROP       17   --  *      *       0.0.0.0/0            0.0.0.0/0            udp dpt:53
+[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7mcat /etc/bind/named.conf.options[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ cat /etc/bind/named.conf.options
+[?2004loptions {
+	directory "/var/cache/bind";
+	listen-on { any; };
+	allow-query { any; };
+	recursion no;
+};
+[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7mcat /etc/default/isc-dhcp-server[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ cat /etc/default/isc-dhcp-server
+[?2004lINTERFACESv4="lan0"
+INTERFACESv6=""
+[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7mcat /etc/bind/db.novapeak.lab[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ cat /etc/bind/db.novapeak.lab
+[?2004l$TTL 3600
+@ IN SOA ns1.novapeak.lab. admin.novapeak.lab. ( 2024010101 3600 1800 604800 3600 )
+@ IN NS ns1.novapeak.lab.
+ns1 IN A 192.168.19.10
+www IN A 192.168.19.20
+mail IN A 192.168.19.30
+api IN A 192.168.19.1
+[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7mcat /etc/bind/db.novapeak.lab.rev[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ cat /etc/bind/db.novapeak.lab.rev
+[?2004l$TTL 3600
+@ IN SOA ns1.novapeak.lab. admin.novapeak.lab. ( 2024010101 3600 1800 604800 3600 )
+@ IN NS ns1.novapeak.lab.
+10 IN PTR ns1.novapeak.lab.
+20 IN PTR www.novapeak.lab.
+30 IN PTR mail.novapeak.lab.
+40 IN PTR api.novapeak.lab.
+[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7mgrep -n domain-name-servers /etc/dhcp/dhcpd.conf[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ grep -n domain-name-servers /etc/dhcp/dhcpd.conf
+[?2004l[32m[K8[m[K[36m[K:[m[K	option [01;31m[Kdomain-name-servers[m[K 8.8.8.8;
+[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7msed -i 's#/etc/bind/db.MISSING#/etc/bind/db.novapeak.lab#' /etc/bind/named.conf.local[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ sed -i 's#/etc/bind/db.MISSING#/etc/bind/db.novapeak.lab#' /etc/bind/named.conf.local
+[?2004l[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7mnamed-checkconf -z[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ named-checkconf -z
+[?2004lzone novapeak.lab/IN: loaded serial 2024010101
+zone 19.168.192.in-addr.arpa/IN: loaded serial 2024010101
+zone localhost/IN: loaded serial 2
+zone 127.in-addr.arpa/IN: loaded serial 1
+zone 0.in-addr.arpa/IN: loaded serial 1
+zone 255.in-addr.arpa/IN: loaded serial 1
+[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7msystemctl restart named[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ systemctl restart named
+[?2004l[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7mpython3 /root/grading/check_lab.py --group lab01 --phase build[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ python3 /root/grading/check_lab.py --group lab01 --phase build
+[?2004l  [   2/2 ] C4   named-checkconf -z clean; named-checkzone clean
+  [   2/2 ] C5   dhcpd -t clean; service running
+  [   0/2 ] C1   client cannot reach named at 192.168.19.10 (timeout/no status). Check listen-on, allow-query, firewall, and that it serves on lan0.
+  [ 0.0/3 ] C2   ns1 expected 192.168.19.10 got nothing; www expected 192.168.19.20 got nothing; mail expected 192.168.19.30 got nothing; api expected 192.168.19.40 got nothing
+  [   0/2 ] C3   reverse lookup of 192.168.19.10 did not return ns1 (got nothing). Check the reverse zone and its PTR.
+  [   3/3 ] C6   client obtained a lease: 192.168.19.104
+  [ 2.0/2 ] C7   pool+netmask correct
+  [   2/2 ] C8   gateway advertised correctly
+  [   0/3 ] C9   DHCP advertises 8.8.8.8, expected the company DNS 192.168.19.10 -- this is the integration the whole project is about
+  [   1/1 ] C10  company domain advertised
+  [   0/3 ] C11  using the leased resolver 8.8.8.8, www did not resolve to 192.168.19.20 (got nothing). If the leased resolver is a public one, that is the integration bug.
+  --------------------------------------------------
+  TOTAL: 12.0 / 25
+[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7miptables -L INPUT -n -v --line-numbers[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ iptables -L INPUT -n -v --line-numbers
+[?2004lChain INPUT (policy ACCEPT 758 packets, 57503 bytes)
+num   pkts bytes target     prot opt in     out     source               destination         
+1        7   602 DROP       17   --  *      *       0.0.0.0/0            0.0.0.0/0            udp dpt:53
+[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7miptables -D INPUT 1[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ iptables -D INPUT 1
+[?2004l[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7miptables -L INPUT -n -v --line-numbers[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ iptables -L INPUT -n -v --line-numbers
+[?2004lChain INPUT (policy ACCEPT 907 packets, 68363 bytes)
+num   pkts bytes target     prot opt in     out     source               destination         
+[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7m [27m [7mip netns exec client dig +time=3 +tries=1 @192.168.19.10 www.novapeak.lab[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ ip netns exec client dig +time=3 +tries=1 @192.168.19.10 www.novapeak.lab
+[?2004l
+; <<>> DiG 9.18.39-0ubuntu0.24.04.8-Ubuntu <<>> +time=3 +tries=1 @192.168.19.10 www.novapeak.lab
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 53740
+;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+;; WARNING: recursion requested but not available
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: 6c72d5ce03bc8855010000006ad8fe134f6e7cf3c839ec1d (good)
+;; QUESTION SECTION:
+;www.novapeak.lab.		IN	A
+
+;; ANSWER SECTION:
+www.novapeak.lab.	3600	IN	A	192.168.19.20
+
+;; Query time: 1 msec
+;; SERVER: 192.168.19.10#53(192.168.19.10) (UDP)
+;; WHEN: Wed Oct 21 18:01:55 UTC 2026
+;; MSG SIZE  rcvd: 89
+
+[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7mpython3 /root/grading/check_lab.py --group lab01 --phase build[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ python3 /root/grading/check_lab.py --group lab01 --phase build
+[?2004l  [   2/2 ] C4   named-checkconf -z clean; named-checkzone clean
+  [   2/2 ] C5   dhcpd -t clean; service running
+  [   2/2 ] C1   named is authoritative for novapeak.lab and reachable from the client.
+  [2.25/3 ] C2   api expected 192.168.19.40 got ['192.168.19.1']
+  [   2/2 ] C3   reverse lookup of 192.168.19.10 returns ns1.
+  [   3/3 ] C6   client obtained a lease: 192.168.19.104
+  [ 2.0/2 ] C7   pool+netmask correct
+  [   2/2 ] C8   gateway advertised correctly
+  [   0/3 ] C9   DHCP advertises 8.8.8.8, expected the company DNS 192.168.19.10 -- this is the integration the whole project is about
+  [   1/1 ] C10  company domain advertised
+  [   0/3 ] C11  using the leased resolver 8.8.8.8, www did not resolve to 192.168.19.20 (got nothing). If the leased resolver is a public one, that is the integration bug.
+  --------------------------------------------------
+  TOTAL: 18.25 / 25
+[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7msed -i 's/^api IN A 192.168.19.1$/api IN A 192.168.19.40/' /etc/bind/db.novapeak.lab[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ sed -i 's/^api IN A 192.168.19.1$/api IN A 192.168.19.40/' /etc/bind/db.novapeak.lab
+[?2004l[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7msed -i 's/2024010101/2024010102/' /etc/bind/db.novapeak.lab[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ sed -i 's/2024010101/2024010102/' /etc/bind/db.novapeak.lab
+[?2004l[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7mnamed-checkzone novapeak.lab /etc/bind/db.novapeak.lab[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ named-checkzone novapeak.lab /etc/bind/db.novapeak.lab
+[?2004lzone novapeak.lab/IN: loaded serial 2024010102
+OK
+[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7msystemctl restart named[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ systemctl restart named
+[?2004l[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7mip netns exec client dig +short @192.168.19.10 api.novapeak.lab[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ ip netns exec client dig +short @192.168.19.10 api.novapeak.lab
+[?2004l192.168.19.40
+[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7mpython3 /root/grading/check_lab.py --group lab01 --phase build[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ python3 /root/grading/check_lab.py --group lab01 --phase build
+[?2004l  [   2/2 ] C4   named-checkconf -z clean; named-checkzone clean
+  [   2/2 ] C5   dhcpd -t clean; service running
+  [   2/2 ] C1   named is authoritative for novapeak.lab and reachable from the client.
+  [ 3.0/3 ] C2   all four A records correct
+  [   2/2 ] C3   reverse lookup of 192.168.19.10 returns ns1.
+  [   3/3 ] C6   client obtained a lease: 192.168.19.104
+  [ 2.0/2 ] C7   pool+netmask correct
+  [   2/2 ] C8   gateway advertised correctly
+  [   0/3 ] C9   DHCP advertises 8.8.8.8, expected the company DNS 192.168.19.10 -- this is the integration the whole project is about
+  [   1/1 ] C10  company domain advertised
+  [   0/3 ] C11  using the leased resolver 8.8.8.8, www did not resolve to 192.168.19.20 (got nothing). If the leased resolver is a public one, that is the integration bug.
+  --------------------------------------------------
+  TOTAL: 19.0 / 25
+[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7m--------------------------------------------------[27m                                                  [7msed -i 's/domain-name-servers 8.8.8.8;/domain-name-servers 192.168.19.10;/' /etc/dhcp/dhcpd.conf[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ sed -i 's/domain-name-servers 8.8.8.8;/domain-name-servers 192.168.19.10;/' /etc/dhcp/dhcpd.conf
+[?2004l[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7mgrep -n domain-name-servers /etc/dhcp/dhcpd.conf[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ grep -n domain-name-servers /etc/dhcp/dhcpd.conf
+[?2004l[32m[K8[m[K[36m[K:[m[K	option [01;31m[Kdomain-name-servers[m[K 192.168.19.10;
+[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7mdhcpd -t -cf /etc/dhcp/dhcpd.conf[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ dhcpd -t -cf /etc/dhcp/dhcpd.conf
+[?2004lInternet Systems Consortium DHCP Server 4.4.3-P1
+Copyright 2004-2022 Internet Systems Consortium.
+All rights reserved.
+For info, please visit https://www.isc.org/software/dhcp/
+Config file: /etc/dhcp/dhcpd.conf
+Database file: /var/lib/dhcp/dhcpd.leases
+PID file: /var/run/dhcpd.pid
+[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7msystemctl restart isc-dhcp-server[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ systemctl restart isc-dhcp-server
+[?2004l[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [K[7mpython3 /root/grading/check_lab.py --group lab01 --phase build[27m
+[A[01;32mroot@ubuntu[00m:[01;34m~[00m$ python3 /root/grading/check_lab.py --group lab01 --phase build
+[?2004l  [   2/2 ] C4   named-checkconf -z clean; named-checkzone clean
+  [   2/2 ] C5   dhcpd -t clean; service running
+  [   2/2 ] C1   named is authoritative for novapeak.lab and reachable from the client.
+  [ 3.0/3 ] C2   all four A records correct
+  [   2/2 ] C3   reverse lookup of 192.168.19.10 returns ns1.
+  [   3/3 ] C6   client obtained a lease: 192.168.19.104
+  [ 2.0/2 ] C7   pool+netmask correct
+  [   2/2 ] C8   gateway advertised correctly
+  [   3/3 ] C9   DHCP advertises the company DNS (192.168.19.10)
+  [   1/1 ] C10  company domain advertised
+  [   3/3 ] C11  client resolves www via the leased resolver
+  --------------------------------------------------
+  TOTAL: 25.0 / 25
+[?2004h[01;32mroot@ubuntu[00m:[01;34m~[00m$ [Kexit
+[?2004lexit
+
+Script done on 2026-10-21 18:05:32+00:00 [COMMAND_EXIT_CODE="0"]
