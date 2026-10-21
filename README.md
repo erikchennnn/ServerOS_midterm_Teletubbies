@@ -1,7 +1,7 @@
 # Server OS Midterm (192-442) - Team TELETUBBIES
 
 - **Group name / number:** TELETUBBIES
-- **Company / domain assigned:** novapeak / novapeak.lab (confirm against `params.py --group lab01`)
+- **Company / domain assigned:** novapeak / novapeak.lab (network 192.168.19.0/24, ns1 192.168.19.10)
 - **Group id used with the checker:** lab01
 
 ## Members (name + GitHub username)
