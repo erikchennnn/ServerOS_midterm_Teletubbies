@@ -26,7 +26,8 @@ without evidence earns little. Copy this block for each fault.
   ```
   <paste the corrected output>
   ```
-- **Found/proved by:** Karlos
+- **Found/proved by:** VII (recorded lab session)
+- **Written up by:** Karlos
 
 ---
 
@@ -48,7 +49,8 @@ without evidence earns little. Copy this block for each fault.
   ```
   <paste the corrected output>
   ```
-- **Found/proved by:** Igris
+- **Found/proved by:** VII (recorded lab session)
+- **Written up by:** Igris
 
 ---
 
@@ -70,7 +72,8 @@ without evidence earns little. Copy this block for each fault.
   ```
   <paste the corrected output>
   ```
-- **Found/proved by:** Nick
+- **Found/proved by:** VII (recorded lab session)
+- **Written up by:** Nick
 
 ---
 
@@ -92,4 +95,5 @@ without evidence earns little. Copy this block for each fault.
   ```
   <paste the corrected output>
   ```
-- **Found/proved by:** Erik
+- **Found/proved by:** VII (recorded lab session)
+- **Written up by:** Erik
