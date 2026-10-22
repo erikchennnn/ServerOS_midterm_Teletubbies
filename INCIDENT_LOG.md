@@ -1,14 +1,14 @@
 # Incident Log
 
-Group: <name>   Members: <names>
-Company / domain: <assigned>
+Group: TELETUBBIES   Members: Aung Myat Phone (Karlos), Kaung Htet Hein (Erik), Theikdi Nyan (Igris), Min Htet Aung (Nick), Lin Khant Pyae (VII), Nay Lin Htin (William)
+Company / domain: novapeak / novapeak.lab
 
 Fill in ONE entry per fault you found. Paste real command output -- an entry
 without evidence earns little. Copy this block for each fault.
 
 ---
 
-## Fault 1
+## Fault 1 - forward zone points to a missing file
 
 - **Symptom (what we observed):**
   ```
@@ -26,10 +26,70 @@ without evidence earns little. Copy this block for each fault.
   ```
   <paste the corrected output>
   ```
-- **Found/proved by:** <member name>
+- **Found/proved by:** Karlos
 
 ---
 
-## Fault 2
+## Fault 2 - firewall drops DNS traffic
 
-(copy the block above for each additional fault)
+- **Symptom (what we observed):**
+  ```
+  <paste the command and its output that showed something was wrong>
+  ```
+- **Hypothesis (what we suspected and why):**
+  <your reasoning>
+- **Proof (the command that confirmed the cause):**
+  ```
+  <paste the command and output that proved it>
+  ```
+- **Fix (what we changed):**
+  <the change>
+- **Confirmation (output showing it now works):**
+  ```
+  <paste the corrected output>
+  ```
+- **Found/proved by:** Igris
+
+---
+
+## Fault 3 - wrong address for api.novapeak.lab
+
+- **Symptom (what we observed):**
+  ```
+  <paste the command and its output that showed something was wrong>
+  ```
+- **Hypothesis (what we suspected and why):**
+  <your reasoning>
+- **Proof (the command that confirmed the cause):**
+  ```
+  <paste the command and output that proved it>
+  ```
+- **Fix (what we changed):**
+  <the change>
+- **Confirmation (output showing it now works):**
+  ```
+  <paste the corrected output>
+  ```
+- **Found/proved by:** Nick
+
+---
+
+## Fault 4 - DHCP advertises a public DNS server
+
+- **Symptom (what we observed):**
+  ```
+  <paste the command and its output that showed something was wrong>
+  ```
+- **Hypothesis (what we suspected and why):**
+  <your reasoning>
+- **Proof (the command that confirmed the cause):**
+  ```
+  <paste the command and output that proved it>
+  ```
+- **Fix (what we changed):**
+  <the change>
+- **Confirmation (output showing it now works):**
+  ```
+  <paste the corrected output>
+  ```
+- **Found/proved by:** Erik
