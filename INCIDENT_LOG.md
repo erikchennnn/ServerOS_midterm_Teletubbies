@@ -132,10 +132,16 @@ without evidence earns little. Copy this block for each fault.
 
 - **Symptom (what we observed):**
   ```
-  <paste the command and its output that showed something was wrong>
+ $ python3 /root/grading/check_lab.py --group lab01 --phase build
+  [   3/3 ] C6   client obtained a lease: 192.168.19.104
+  [   0/3 ] C9   DHCP advertises 8.8.8.8, expected the company DNS 192.168.19.10 -- this is the integration the whole project is about
+  [   0/3 ] C11  using the leased resolver 8.8.8.8, www did not resolve to 192.168.19.20 (got nothing). If the leased resolver is a public one, that is the integration bug.
+
   ```
 - **Hypothesis (what we suspected and why):**
-  <your reasoning>
+
+  The client obtained a DHCP lease successfully, so DHCP was working, but it advertised 8.8.8.8 as the DNS server. This public resolver cannot resolve our private novapeak.lab names, which would prevent company name resolution even if our own DNS server worked correctly. We therefore suspected that the domain-name-servers option in /etc/dhcp/dhcpd.conf pointed to the wrong DNS server.
+
 - **Proof (the command that confirmed the cause):**
   ```
   <paste the command and output that proved it>
