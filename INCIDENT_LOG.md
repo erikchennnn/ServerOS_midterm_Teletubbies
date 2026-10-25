@@ -46,14 +46,40 @@ without evidence earns little. Copy this block for each fault.
   The client tried to query the DNS server but received no reply. We suspected that BIND was not listening on the server’s address or that a firewall was dropping the requests. If BIND had received the query and rejected it, the answer would be REFUSED. So We checked both the listening address and the firewall rules.
 - **Proof (the command that confirmed the cause):**
   ```
-  <paste the command and output that proved it>
+  $ ss -ulnp | grep :53
+   UNCONN 0  0  192.168.19.10:53  0.0.0.0:*  users:(("named",pid=2580,fd=25))
+
+   $ cat /etc/bind/named.conf.options
+   	listen-on { any; };
+   	allow-query { any; };
+
+   $ iptables -L INPUT -n -v --line-numbers
+   num   pkts bytes target     prot opt in     out     source               destination
+   1        1    85 DROP       17   --  *      *       0.0.0.0/0            0.0.0.0/0            udp dpt:53
+
+   (later, after more queries)
+   1        7   602 DROP       17   --  *      *       0.0.0.0/0            0.0.0.0/0            udp dpt:53
   ```
+  BIND was listening on 192.168.19.10, and its configuration allowed queries from any client, so those settings did not explain the timeout.
+  Firewall rule 1 dropped incoming UDP traffic on port 53, which these DNS queries used. Its packet counter increased from 1 to 7 as more queries were made and that means the firewall was blocking the requests.
 - **Fix (what we changed):**
-  <the change>
+   > Deleted the firewall rule with `iptables -D INPUT 1` and checked the INPUT chain was empty (log lines 139–142). On a real server we would also remove it from the saved firewall rules, so it doesn't come back after a reboot.
 - **Confirmation (output showing it now works):**
   ```
-  <paste the corrected output>
+  $ ip netns exec client dig +time=3 +tries=1 @192.168.19.10 www.novapeak.lab
+   ;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 53740
+   ;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+   ;; ANSWER SECTION:
+   www.novapeak.lab.	3600	IN	A	192.168.19.20
+
+   $ python3 /root/grading/check_lab.py --group lab01 --phase build
+     [   2/2 ] C1   named is authoritative for novapeak.lab and reachable from the client.
+     [2.25/3 ] C2   api expected 192.168.19.40 got ['192.168.19.1']
+     [   2/2 ] C3   reverse lookup of 192.168.19.10 returns ns1.
+     TOTAL: 18.25 / 25
   ```
+  After removing the firewall rule, the client received the correct address, 192.168.19.20, instead of timing out. The aa flag means the DNS server answered authoritatively for its own zone. The “recursion requested but not available” warning is expected because the server has recursion no, so it does not show another fault.
+  
 - **Found/proved by:** VII (recorded lab session)
 - **Written up by:** Igris
 
