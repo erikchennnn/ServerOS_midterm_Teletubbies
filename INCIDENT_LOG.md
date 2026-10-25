@@ -35,10 +35,15 @@ without evidence earns little. Copy this block for each fault.
 
 - **Symptom (what we observed):**
   ```
-  <paste the command and its output that showed something was wrong>
+  $ python3 /root/grading/check_lab.py --group lab01 --phase build
+     [   0/2 ] C1   client cannot reach named at 192.168.19.10 (timeout/no status). Check listen-on, allow-query, firewall, and that it serves on lan0.
+
+   $ ip netns exec client dig +time=3 +tries=1 @192.168.19.10 www.novapeak.lab
+   ;; communications error to 192.168.19.10#53: timed out
+   ;; no servers could be reached
   ```
 - **Hypothesis (what we suspected and why):**
-  <your reasoning>
+  The client tried to query the DNS server but received no reply. We suspected that BIND was not listening on the server’s address or that a firewall was dropping the requests. If BIND had received the query and rejected it, the answer would be REFUSED. So We checked both the listening address and the firewall rules.
 - **Proof (the command that confirmed the cause):**
   ```
   <paste the command and output that proved it>
