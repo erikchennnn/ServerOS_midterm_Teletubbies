@@ -132,7 +132,7 @@ without evidence earns little. Copy this block for each fault.
 
 - **Symptom (what we observed):**
   ```
- $ python3 /root/grading/check_lab.py --group lab01 --phase build
+  $ python3 /root/grading/check_lab.py --group lab01 --phase build
   [   3/3 ] C6   client obtained a lease: 192.168.19.104
   [   0/3 ] C9   DHCP advertises 8.8.8.8, expected the company DNS 192.168.19.10 -- this is the integration the whole project is about
   [   0/3 ] C11  using the leased resolver 8.8.8.8, www did not resolve to 192.168.19.20 (got nothing). If the leased resolver is a public one, that is the integration bug.
@@ -148,22 +148,22 @@ without evidence earns little. Copy this block for each fault.
   DNS server (ns1) IP  : 192.168.19.10   <-- DHCP MUST advertise this
 
   $ cat /etc/default/isc-dhcp-server
-INTERFACESv4="lan0"
+  INTERFACESv4="lan0"
 
   $ grep -n domain-name-servers /etc/dhcp/dhcpd.conf
   8:	option domain-name-servers 8.8.8.8;
 
   ```
-    The scenario requires DHCP to advertise 192.168.19.10 as the DNS server, but line 8 of dhcpd.conf advertises 8.8.8.8. The DHCP server is configured to serve the correct interface, lan0, so the interface setting does not explain the incorrect DNS address.
+  The scenario requires DHCP to advertise 192.168.19.10 as the DNS server, but line 8 of dhcpd.conf advertises 8.8.8.8. The DHCP server is configured to serve the correct interface, lan0, so the interface setting does not explain the incorrect DNS address.
 
 - **Fix (what we changed):**
-    
-    In /etc/dhcp/dhcpd.conf, changed line 8 to option domain-name-servers 192.168.19.10;, checked the configuration with dhcpd -t -cf /etc/dhcp/dhcpd.conf (no errors), and restarted the service with systemctl restart isc-dhcp-server.
+
+  In /etc/dhcp/dhcpd.conf, changed line 8 to option domain-name-servers 192.168.19.10;, checked the configuration with dhcpd -t -cf /etc/dhcp/dhcpd.conf (no errors), and restarted the service with systemctl restart isc-dhcp-server.
 
 - **Confirmation (output showing it now works):**
   ```
   $ grep -n domain-name-servers /etc/dhcp/dhcpd.conf
-8:	option domain-name-servers 192.168.19.10;
+  8:	option domain-name-servers 192.168.19.10;
 
   $ python3 /root/grading/check_lab.py --group lab01 --phase build
   [   3/3 ] C9   DHCP advertises the company DNS (192.168.19.10)
@@ -171,7 +171,7 @@ INTERFACESv4="lan0"
   TOTAL: 25.0 / 25
 
   ```
-    After this final fix, the client resolved company names using the DNS server supplied by DHCP, and the checker reported 25/25.
+  After this final fix, the client resolved company names using the DNS server supplied by DHCP, and the checker reported 25/25.
 
 - **Found/proved by:** VII (recorded lab session)
 - **Written up by:** Erik
