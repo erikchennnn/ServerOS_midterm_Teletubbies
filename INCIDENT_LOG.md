@@ -65,14 +65,33 @@ without evidence earns little. Copy this block for each fault.
   This check ran after Faults 1 and 2 were fixed, so the client could finally reach BIND and get real answers back. ns1, www and mail all resolved correctly and only api was wrong, and the server answered normally, just with the wrong address. So this was not a reachability problem but wrong data, and we suspected the `api` record in the zone file.
 - **Proof (the command that confirmed the cause):**
   ```
-  <paste the command and output that proved it>
+  $ python3 /root/grading/params.py lab01
+    DNS zone must contain these A records:
+      api.novapeak.lab        -> 192.168.19.40
+
+  $ cat /etc/bind/db.novapeak.lab
+  ns1 IN A 192.168.19.10
+  www IN A 192.168.19.20
+  mail IN A 192.168.19.30
+  api IN A 192.168.19.1
   ```
+  The specification says api must be 192.168.19.40, but the zone file says 192.168.19.1, which is the gateway's address. `named-checkzone` reported the file as "clean" because the syntax is valid, so only comparing it with the specification catches wrong data like this.
 - **Fix (what we changed):**
-  <the change>
+  In `/etc/bind/db.novapeak.lab`, changed `api IN A 192.168.19.1` to `api IN A 192.168.19.40`, raised the zone serial from 2024010101 to 2024010102 (standard practice whenever a zone file changes), and restarted BIND with `systemctl restart named` (log lines 182–187).
 - **Confirmation (output showing it now works):**
   ```
-  <paste the corrected output>
+  $ named-checkzone novapeak.lab /etc/bind/db.novapeak.lab
+  zone novapeak.lab/IN: loaded serial 2024010102
+  OK
+
+  $ ip netns exec client dig +short @192.168.19.10 api.novapeak.lab
+  192.168.19.40
+
+  $ python3 /root/grading/check_lab.py --group lab01 --phase build
+    [ 3.0/3 ] C2   all four A records correct
+    TOTAL: 19.0 / 25
   ```
+  The client now gets 192.168.19.40 for api, and all four A records pass.
 - **Found/proved by:** VII (recorded lab session)
 - **Written up by:** Nick
 
