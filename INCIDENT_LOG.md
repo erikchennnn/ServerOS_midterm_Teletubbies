@@ -144,13 +144,34 @@ without evidence earns little. Copy this block for each fault.
 
 - **Proof (the command that confirmed the cause):**
   ```
-  <paste the command and output that proved it>
+  $ python3 /root/grading/params.py lab01
+  DNS server (ns1) IP  : 192.168.19.10   <-- DHCP MUST advertise this
+
+  $ cat /etc/default/isc-dhcp-server
+INTERFACESv4="lan0"
+
+  $ grep -n domain-name-servers /etc/dhcp/dhcpd.conf
+  8:	option domain-name-servers 8.8.8.8;
+
   ```
+    The scenario requires DHCP to advertise 192.168.19.10 as the DNS server, but line 8 of dhcpd.conf advertises 8.8.8.8. The DHCP server is configured to serve the correct interface, lan0, so the interface setting does not explain the incorrect DNS address.
+
 - **Fix (what we changed):**
-  <the change>
+    
+    In /etc/dhcp/dhcpd.conf, changed line 8 to option domain-name-servers 192.168.19.10;, checked the configuration with dhcpd -t -cf /etc/dhcp/dhcpd.conf (no errors), and restarted the service with systemctl restart isc-dhcp-server.
+
 - **Confirmation (output showing it now works):**
   ```
-  <paste the corrected output>
+  $ grep -n domain-name-servers /etc/dhcp/dhcpd.conf
+8:	option domain-name-servers 192.168.19.10;
+
+  $ python3 /root/grading/check_lab.py --group lab01 --phase build
+  [   3/3 ] C9   DHCP advertises the company DNS (192.168.19.10)
+  [   3/3 ] C11  client resolves www via the leased resolver
+  TOTAL: 25.0 / 25
+
   ```
+    After this final fix, the client resolved company names using the DNS server supplied by DHCP, and the checker reported 25/25.
+
 - **Found/proved by:** VII (recorded lab session)
 - **Written up by:** Erik
