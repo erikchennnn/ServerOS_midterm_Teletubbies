@@ -58,10 +58,11 @@ without evidence earns little. Copy this block for each fault.
 
 - **Symptom (what we observed):**
   ```
-  <paste the command and its output that showed something was wrong>
+  $ python3 /root/grading/check_lab.py --group lab01 --phase build
+    [2.25/3 ] C2   api expected 192.168.19.40 got ['192.168.19.1']
   ```
 - **Hypothesis (what we suspected and why):**
-  <your reasoning>
+  This check ran after Faults 1 and 2 were fixed, so the client could finally reach BIND and get real answers back. ns1, www and mail all resolved correctly and only api was wrong, and the server answered normally, just with the wrong address. So this was not a reachability problem but wrong data, and we suspected the `api` record in the zone file.
 - **Proof (the command that confirmed the cause):**
   ```
   <paste the command and output that proved it>
