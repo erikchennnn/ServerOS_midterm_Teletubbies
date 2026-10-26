@@ -1,6 +1,6 @@
 # AI Usage and Critique
 
-Group: <name>   Members: <names>
+Group: TELETUBBIES   Members: Aung Myat Phone (Karlos), Kaung Htet Hein (Erik), Theikdi Nyan (Igris), Min Htet Aung (Nick), Lin Khant Pyae (VII), Nay Lin Htin (William)
 
 ## Part 3a: Declaration (required)
 | AI tool | What we used it for |
@@ -12,7 +12,14 @@ Group: <name>   Members: <names>
 
 ## Part 3b: Confirm you diagnosed first
 We completed our own diagnosis (INCIDENT_LOG.md) before the comparison below.
-Briefly, the faults WE found on our own: <list>
+Briefly, the faults WE found on our own, in the recorded lab session (session.log) before any AI comparison:
+
+1. **Missing zone file:** `named.conf.local` pointed the `novapeak.lab` zone at `/etc/bind/db.MISSING`, so BIND never loaded the forward zone.
+2. **Firewall:** an iptables rule dropped all UDP traffic to port 53, so every query from the client timed out. This fault is in no config file.
+3. **Wrong api record:** `api.novapeak.lab` pointed to 192.168.19.1 (the gateway) instead of 192.168.19.40.
+4. **Wrong DNS server in DHCP:** `dhcpd.conf` told clients to use 8.8.8.8 instead of our server, 192.168.19.10.
+
+VII found and proved these in the lab, with Claude helping to interpret the checker output (declared in 3a). The AI comparison in 3c was done afterwards, using only the original broken files.
 
 ## Part 3c: Putting the AIs to the test
 We gave the following to at least two AI tools: the exact prompt saved in evidence/ai1_chatgpt.md plus the six original broken config files. Both AIs got the same prompt and files, word for word, in a new chat with no follow-up questions (see evidence/ai1_chatgpt.md and evidence/ai2_gemini.md).
