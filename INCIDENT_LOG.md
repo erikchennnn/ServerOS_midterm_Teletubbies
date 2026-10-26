@@ -25,14 +25,14 @@ without evidence earns little. Copy this block for each fault.
 - **Proof (the command that confirmed the cause):**
   ```
   $ grep -n -A3 'zone "novapeak.lab"' /etc/bind/named.conf.local
-1:zone "novapeak.lab" {
-2-    type master;
-3-    file "/etc/bind/db.MISSING";
-4-};
+  1:zone "novapeak.lab" {
+  2-    type master;
+  3-    file "/etc/bind/db.MISSING";
+  4-};
 
-$ ls -l /etc/bind/db.*
--rw-r--r-- 1 bind bind 212 Oct 21 17:55 /etc/bind/db.novapeak.lab
--rw-r--r-- 1 bind bind 233 Oct 21 17:55 /etc/bind/db.novapeak.lab.rev
+  $ ls -l /etc/bind/db.*
+  -rw-r--r-- 1 bind bind 212 Oct 21 17:55 /etc/bind/db.novapeak.lab
+  -rw-r--r-- 1 bind bind 233 Oct 21 17:55 /etc/bind/db.novapeak.lab.rev
   ```
 - The configuration asks BIND to load `db.MISSING`, but the actual forward-zone file is `db.novapeak.lab`. The file is owned by `bind` and is readable, so file ownership is not the cause.
 - **Fix (what we changed):**
@@ -40,9 +40,9 @@ $ ls -l /etc/bind/db.*
 - **Confirmation (output showing it now works):**
   ```
   $ named-checkconf -z
-zone novapeak.lab/IN: loaded serial 2024010101
+  zone novapeak.lab/IN: loaded serial 2024010101
 
-$ python3 /root/grading/check_lab.py --group lab01 --phase build
+  $ python3 /root/grading/check_lab.py --group lab01 --phase build
   [   2/2 ] C4   named-checkconf -z clean; named-checkzone clean
   TOTAL: 12.0 / 25
 
