@@ -9,17 +9,16 @@ without evidence earns little. Copy this block for each fault.
 ---
 
 ## Fault 1 - forward zone points to a missing file
-
 - **Symptom (what we observed):**
   ```
-$ python3 /root/grading/check_lab.py --group lab01 --phase build
-  [   1/2 ] C4   named-checkconf -z FAILED; named-checkzone clean
+  $ python3 /root/grading/check_lab.py --group lab01 --phase build
+    [   1/2 ] C4   named-checkconf -z FAILED; named-checkzone clean
 
-$ named-checkconf -z
-zone novapeak.lab/IN: loading from master file /etc/bind/db.MISSING failed: file not found
-zone novapeak.lab/IN: not loaded due to errors.
-_default/novapeak.lab/IN: file not found
-zone 19.168.192.in-addr.arpa/IN: loaded serial 2024010101
+  $ named-checkconf -z
+  zone novapeak.lab/IN: loading from master file /etc/bind/db.MISSING failed: file not found
+  zone novapeak.lab/IN: not loaded due to errors.
+  _default/novapeak.lab/IN: file not found
+  zone 19.168.192.in-addr.arpa/IN: loaded serial 2024010101
   ```
 - **Hypothesis (what we suspected and why):**
  The error shows that BIND is trying to load the `novapeak.lab` zone from `db.MISSING`, but that file doesn't exist. Because of this, the DNS server cannot load the forward zone or resolve hostnames like ns1, www, mail, and api. Since the reverse zone loaded without any errors, I think the problem is the incorrect file path in `named.conf.local`.
