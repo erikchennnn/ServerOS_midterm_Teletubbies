@@ -21,7 +21,7 @@ without evidence earns little. Copy this block for each fault.
   zone 19.168.192.in-addr.arpa/IN: loaded serial 2024010101
   ```
 - **Hypothesis (what we suspected and why):**
- The error shows that BIND is trying to load the `novapeak.lab` zone from `db.MISSING`, but that file doesn't exist. Because of this, the DNS server cannot load the forward zone or resolve hostnames like ns1, www, mail, and api. Since the reverse zone loaded without any errors, I think the problem is the incorrect file path in `named.conf.local`.
+  The error shows that BIND is trying to load the `novapeak.lab` zone from `db.MISSING`, but that file doesn't exist. Because of this, the DNS server cannot load the forward zone or resolve hostnames like ns1, www, mail, and api. The reverse zone loaded successfully, so BIND itself was working. The problem was the incorrect `file` path for the forward zone in `named.conf.local`.
 - **Proof (the command that confirmed the cause):**
   ```
   $ grep -n -A3 'zone "novapeak.lab"' /etc/bind/named.conf.local
@@ -34,8 +34,9 @@ $ ls -l /etc/bind/db.*
 -rw-r--r-- 1 bind bind 212 Oct 21 17:55 /etc/bind/db.novapeak.lab
 -rw-r--r-- 1 bind bind 233 Oct 21 17:55 /etc/bind/db.novapeak.lab.rev
   ```
+- The configuration asks BIND to load `db.MISSING`, but the actual forward-zone file is `db.novapeak.lab`. The file is owned by `bind` and is readable, so file ownership is not the cause.
 - **Fix (what we changed):**
- In /etc/bind/named.conf.local, the file path was changed from db.MISSING to db.novapeak.lab. BIND was then restarted using systemctl restart named.
+  In `/etc/bind/named.conf.local`, changed the file path from `/etc/bind/db.MISSING` to `/etc/bind/db.novapeak.lab`, then restarted BIND with `systemctl restart named`.
 - **Confirmation (output showing it now works):**
   ```
   $ named-checkconf -z
@@ -64,7 +65,7 @@ $ python3 /root/grading/check_lab.py --group lab01 --phase build
    ;; no servers could be reached
   ```
 - **Hypothesis (what we suspected and why):**
-  The client tried to query the DNS server but received no reply. We suspected that BIND was not listening on the server’s address or that a firewall was dropping the requests. If BIND had received the query and rejected it, the answer would be REFUSED. So We checked both the listening address and the firewall rules.
+  The client tried to query the DNS server but received no reply. We suspected that BIND was not listening on the server’s address or that a firewall was dropping the requests. If BIND had received the query and rejected it, the answer would be REFUSED. So we checked both the listening address and the firewall rules.
 - **Proof (the command that confirmed the cause):**
   ```
   $ ss -ulnp | grep :53
