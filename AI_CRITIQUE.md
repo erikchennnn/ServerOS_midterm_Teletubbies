@@ -5,10 +5,14 @@ Group: TELETUBBIES   Members: Aung Myat Phone (Karlos), Kaung Htet Hein (Erik), 
 ## Part 3a: Declaration (required)
 | AI tool | What we used it for |
 | --- | --- |
-| | |
-| | |
+| Claude (Claude Code) | Used by VII throughout. During the lab it helped interpret the checker output and suggested diagnostic and fix commands, which VII ran and checked in the recorded session (session.log). It also helped set up the repo, fixed the Fault 1 formatting, and drafted the AI #2 (Gemini) parts of 3c, which VII reviewed against the lab evidence. |
+| Claude | Used by Nick and by William for general help during the project. They did not keep a record of each use. |
+| Codex Astra | Used by Igris for general help during the project. He did not keep a record of each use. |
+| GitHub Copilot | Used by Karlos to edit and tidy his Fault 1 entry (it appears as a co-author on commit 1d5010d). |
+| ChatGPT (GPT-6) | Tested as AI #1 in Part 3c by William. |
+| Gemini 3.8 Flash | Tested as AI #2 in Part 3c by VII. |
 
-(If you used no AI, write "None" and say how you worked instead.)
+The only AI tools we tested on the diagnosis itself are the two in Part 3c. The faults were found in the recorded lab session, and every incident log entry uses real output from `session.log`.
 
 ## Part 3b: Confirm you diagnosed first
 We completed our own diagnosis (INCIDENT_LOG.md) before the comparison below.
