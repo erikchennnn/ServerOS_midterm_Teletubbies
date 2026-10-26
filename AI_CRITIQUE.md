@@ -5,7 +5,7 @@ Group: TELETUBBIES   Members: Aung Myat Phone (Karlos), Kaung Htet Hein (Erik), 
 ## Part 3a: Declaration (required)
 | AI tool | What we used it for |
 | --- | --- |
-| Claude (Claude Code) | Used by VII throughout. During the lab it helped interpret the checker output and suggested diagnostic and fix commands, which VII ran and checked in the recorded session (session.log). It also helped set up the repo, fixed the Fault 1 formatting, and drafted the AI #2 (Gemini) parts of 3c, which VII reviewed against the lab evidence. |
+| Claude (Claude Code) | Used by VII throughout. During the lab it helped interpret the checker output and suggested diagnostic and fix commands, which VII ran and checked in the recorded session (session.log). It also helped set up the repo, fixed the Fault 1 formatting, and drafted the AI #2 (Gemini) parts of 3c and a first version of the 3d verdict, which VII reviewed against the lab evidence. |
 | Claude | Used by Nick and by William for general help during the project. They did not keep a record of each use. |
 | Codex Astra | Used by Igris for general help during the project. He did not keep a record of each use. |
 | GitHub Copilot | Used by Karlos to edit and tidy his Fault 1 entry (it appears as a co-author on commit 1d5010d). |
@@ -66,6 +66,15 @@ verified it was wrong:
 **What it got right.** It found the `db.MISSING` path, the DHCP 8.8.8.8 fault and the api record, and it fixed all three the way we did. It used `named-checkconf -z`, the command that actually shows "file not found". Unlike GPT-6, it fixed the api A record to .40 instead of changing the correct PTR, and it suggested only one change that was not needed, where GPT-6 suggested four. Like GPT-6, it sounded fully certain and never said that its answer depended on a live system it could not see.
 
 ## Part 3d: Verdict
-- Where our human diagnosis beat the AIs:
-- Where an AI genuinely helped:
-- What we learned about trusting AI to diagnose a live system it cannot see:
+
+**Where our human diagnosis beat the AIs**
+
+Both AIs missed the firewall, and that one fault alone would have kept the client from resolving any name. It lives in no config file, so the only way to find it was on the live system: the client's query timed out, `ss` showed BIND was listening, and `iptables -L` showed a DROP rule whose packet counter rose with each query. Reading the failure mode also mattered. We knew a timeout means no reply at all, while REFUSED would point at allow-query; Gemini predicted SERVFAIL or REFUSED, which would have sent us to the wrong place. We also saw how the faults hid each other: the wrong api address only appeared once Faults 1 and 2 were fixed. Finally, we judged each fix against the scenario card, not just the files. That is how we knew api must be .40 (ChatGPT changed the wrong record) and that `recursion no` is not a fault (Gemini called it one, yet the checker reached 25/25 with it).
+
+**Where an AI genuinely helped**
+
+On the faults that are visible in the files, both AIs were quick and mostly right. Each found the `db.MISSING` path and the DHCP 8.8.8.8 setting and gave the correct fix, and both ranked the DHCP fault first, which matches the checker calling it "the integration the whole project is about". Gemini also fixed the api record the right way and remembered to raise the zone serial. Used as a fast first read of a config, or to explain unfamiliar output, an AI saves time. That is how we used Claude during the lab, while still running and checking every command ourselves.
+
+**What we learned about trusting AI to diagnose a live system it cannot see**
+
+An AI can only reason about what it is given, and neither one said so. Both answered with full confidence, listed "every fault", and still missed a fault that broke everything, because it was not in the text they saw. Both also padded their lists with changes that were not needed, and ChatGPT's main fix for the api record would have broken a correct PTR record. So we treat an AI answer as a list of hypotheses, not a diagnosis. Each claim has to be checked against real output from the system, tested from the client's point of view as the checker does, before we act on it. The live system and the checker are the evidence; the AI is only a suggestion.
