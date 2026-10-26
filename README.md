@@ -22,4 +22,16 @@
 - `AI_CRITIQUE.md` - AI declaration, comparison, verdict
 - `session.log` - recorded shell session (`script -a`)
 - `checker_result.txt` - final checker output
+- `evidence/` - a readable copy of the session log, and the full answers from the two AI tools tested in Part 3c
 - `serveros-midterm-lab01/` - the professor's original scenario files (unchanged)
+
+## Contributions
+
+| Member | What they did |
+| --- | --- |
+| Lin Khant Pyae (VII) | Diagnosed and fixed all four faults in the recorded lab session (session.log); set up the repo and fixed configs; coordinated the team; fixed the Fault 1 formatting; tested AI #2 (Gemini); wrote 3a, 3b and 3d |
+| Aung Myat Phone (Karlos) | Wrote the Fault 1 incident log entry |
+| Theikdi Nyan (Igris) | Wrote the Fault 2 incident log entry |
+| Min Htet Aung (Nick) | Wrote the Fault 3 incident log entry |
+| Kaung Htet Hein (Erik) | Owns the repo and added the collaborators; wrote the Fault 4 incident log entry |
+| Nay Lin Htin (William) | Tested AI #1 (ChatGPT) and wrote its column and notes in 3c |
